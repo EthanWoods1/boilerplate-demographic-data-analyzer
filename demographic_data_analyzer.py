@@ -9,21 +9,21 @@ def calculate_demographic_data(print_data=True):
     race_count = df['race'].value_counts()
     print('ok2')
     # What is the average age of men?
-    average_age_men = df[df['sex']=='Male']['age'].mean()
+    average_age_men = round(df[df['sex']=='Male']['age'].mean(),1)
     print('ok3')
     # What is the percentage of people who have a Bachelor's degree?
-    percentage_bachelors = df.filter(df['education']=='Bachelors', axis=1).shape[0]/df.shape[0]
+    percentage_bachelors = round( 100*df[(df['education']=='Bachelors')].shape[0]/df.shape[0], 1)
     print('ok4')
     # What percentage of people with advanced education (`Bachelors`, `Masters`, or `Doctorate`) make more than 50K?
     # What percentage of people without advanced education make more than 50K?
 
     # with and without `Bachelors`, `Masters`, or `Doctorate`
-    higher_education = 100*(df[ df['education'].isin(['Bachelors', 'Masters', 'Doctorate']) ].shape[0]/df.shape[0])
-    lower_education = 100 - higher_education
+    higher_education = round(100*(df[ df['education'].isin(['Bachelors', 'Masters', 'Doctorate']) ].shape[0]/df.shape[0]),1)
+    lower_education = round(100 - higher_education,1)
     print('ok5')
     # percentage with salary >50K
-    higher_education_rich = 100*(df[(df['salary']=='>50K') & df['education'].isin(['Bachelors', 'Masters', 'Doctorate'])].shape[0]/df.shape[0])
-    lower_education_rich = 100*(df[(df['salary']=='>50K') & ~df['education'].isin(['Bachelors', 'Masters', 'Doctorate'])].shape[0]/df.shape[0])
+    higher_education_rich = round(100*(df[(df['salary']=='>50K') & df['education'].isin(['Bachelors', 'Masters', 'Doctorate'])].shape[0]/df[df['education'].isin(['Bachelors', 'Masters', 'Doctorate'])].shape[0]),1)
+    lower_education_rich = round(100*(df[(df['salary']=='>50K') & ~df['education'].isin(['Bachelors', 'Masters', 'Doctorate'])].shape[0]/df[~df['education'].isin(['Bachelors', 'Masters', 'Doctorate'])].shape[0]),1)
     print('ok6')
     # What is the minimum number of hours a person works per week (hours-per-week feature)?
     min_work_hours = df['hours-per-week'].min()
@@ -31,15 +31,16 @@ def calculate_demographic_data(print_data=True):
     # What percentage of the people who work the minimum number of hours per week have a salary of >50K?
     num_min_workers = 100*(df[ (df['salary']=='>50K') & (df['hours-per-week']==min_work_hours)].shape[0]/df[ df['salary']=='>50K'].shape[0])
     print('ok8')
-    rich_percentage = 100*(df[ (df['salary']=='>50K')].shape[0]/df.shape[0])
+    rich_percentage = round( 100* ( ( df[ (df['salary']=='>50K') & (df['hours-per-week']==min_work_hours)].shape[0] ) / ( df[(df['hours-per-week']==min_work_hours)].shape[0] ) ), 1)
     print('ok9')
     # What country has the highest percentage of people that earn >50K?
-    highest_earning_country = None
-    highest_earning_country_percentage = None
-
+    highest_earning_country = (df['salary']=='>50K').groupby(df['native-country']).mean().idxmax()
+    print('ok10')
+    highest_earning_country_percentage = round(100*(df['salary']=='>50K').groupby(df['native-country']).mean().max(),1)
+    print('ok11')
     # Identify the most popular occupation for those who earn >50K in India.
-    top_IN_occupation = None
-
+    top_IN_occupation = ( (df['native-country']=='India') & (df['salary']=='>50K') ).groupby(df['occupation']).sum().idxmax()
+    print('ok12')
     # DO NOT MODIFY BELOW THIS LINE
 
     if print_data:
